@@ -1,97 +1,339 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# iBeacon Transmitter
 
-# Getting Started
+A React Native iOS app that transmits iBeacon signals with **robust background support**. This app uses multiple iOS techniques to maximize background reliability including CoreBluetooth state restoration, location-based wake-ups, and background task scheduling.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- **iBeacon Transmission**: Broadcast standard iBeacon signals with configurable UUID, major, minor, and power
+- **Background Support**: Continues transmitting when app is backgrounded or even after termination
+- **State Restoration**: Automatically resumes transmission if iOS relaunches the app
+- **Location Wake-ups**: Uses significant location changes to keep app active in background
+- **Permission Management**: Handles Bluetooth and Location permissions with clear UI
+- **Real-time Status**: Live monitoring of transmission status, permissions, and errors
+- **Configurable Power**: Adjust transmission power to balance battery life vs. range
+- **Battery Awareness**: Clear warnings about battery impact
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## iOS Background Strategies Implemented
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+This app uses ALL available iOS techniques for maximum background robustness:
 
-```sh
-# Using npm
-npm start
+1. **CoreBluetooth State Restoration** - App relaunches if terminated during Bluetooth activity
+2. **Location Background Mode** - Significant location changes trigger wake-ups
+3. **Background Task Scheduling** (iOS 13+) - Periodic verification of beacon status
+4. **State Persistence** - Configuration saved and restored across launches
 
-# OR using Yarn
-yarn start
-```
+## Requirements
 
-## Step 2: Build and run your app
+- **iOS Device**: Physical iPhone/iPad (simulator doesn't support Bluetooth LE peripheral mode)
+- **iOS Version**: iOS 13.0 or later (iOS 14+ recommended)
+- **Xcode**: Version 14.0 or later
+- **Node.js**: Version 16.0 or later
+- **CocoaPods**: Latest version
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Installation
 
-### Android
+### 1. Install Dependencies
 
-```sh
-# Using npm
-npm run android
+```bash
+# Install npm packages
+npm install
 
-# OR using Yarn
-yarn android
-```
+# Install CocoaPods (if not already installed)
+sudo gem install cocoapods
 
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
+# Install iOS dependencies
+cd ios
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
 bundle exec pod install
+# Or if you have system CocoaPods:
+# pod install
+cd ..
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+### 2. Configure Xcode Project
 
-```sh
-# Using npm
-npm run ios
+Open `ios/iBeaconTransmitter.xcworkspace` in Xcode (NOT .xcodeproj):
 
-# OR using Yarn
-yarn ios
+```bash
+open ios/iBeaconTransmitter.xcworkspace
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+#### Required Xcode Configuration:
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+1. **Team & Signing**:
+   - Select your project in the navigator
+   - Go to "Signing & Capabilities" tab
+   - Select your development team
+   - Ensure "Automatically manage signing" is checked
 
-## Step 3: Modify your app
+2. **Swift Bridging Header**:
+   - Go to Build Settings
+   - Search for "Objective-C Bridging Header"
+   - Set to: `$(SRCROOT)/iBeaconTransmitter/iBeaconTransmitter-Bridging-Header.h`
+   - Search for "Always Embed Swift Standard Libraries"
+   - Set to: `YES`
 
-Now that you have successfully run the app, let's make changes!
+3. **Background Modes** (should be auto-configured from Info.plist):
+   - Go to "Signing & Capabilities" tab
+   - Click "+ Capability"
+   - Add "Background Modes"
+   - Enable:
+     - ✅ Location updates
+     - ✅ Uses Bluetooth LE accessories
+     - ✅ Background processing
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### 3. Build and Run
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+```bash
+# Run on connected iPhone
+npx react-native run-ios --device
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+# Or open in Xcode and click Run
+```
 
-## Congratulations! :tada:
+## Usage
 
-You've successfully run and modified your React Native App. :partying_face:
+### Starting Beacon Transmission
 
-### Now what?
+1. **Configure Beacon Parameters**:
+   - **UUID**: Unique identifier for your beacon (can generate random)
+   - **Major**: Group identifier (0-65535)
+   - **Minor**: Individual beacon identifier (0-65535)
+   - **Power**: Transmission power affecting range and battery
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+2. **Grant Permissions**:
+   - Tap "Request Location Permission" when prompted
+   - Allow "Always" for best background performance
 
-# Troubleshooting
+3. **Start Transmitting**:
+   - Tap "Start Transmitting" button
+   - Beacon will start broadcasting immediately
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+### Testing Beacon Transmission
 
-# Learn More
+1. **Install a Beacon Scanner App**:
+   - Download "Locate Beacon" or similar from App Store on a second device
 
-To learn more about React Native, take a look at the following resources:
+2. **Scan for Beacon**:
+   - Open scanner app
+   - Your beacon should appear with the configured UUID/major/minor
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+3. **Test Background Mode**:
+   - Press home button to background the app
+   - Scanner should still detect beacon (may have longer intervals)
+   - Move around to trigger location wake-ups
+
+4. **Test State Restoration**:
+   - Force-quit the app while transmitting
+   - If iOS Bluetooth activity occurs, app may relaunch and resume
+
+## Project Structure
+
+```
+iBeaconTransmitter/
+├── ios/
+│   ├── iBeaconTransmitter/
+│   │   ├── Modules/
+│   │   │   ├── BeaconTransmitter.swift      # Core native implementation
+│   │   │   └── BeaconTransmitter.m          # React Native bridge
+│   │   ├── AppDelegate.swift                # App lifecycle & background tasks
+│   │   ├── Info.plist                       # Permissions & background modes
+│   │   └── iBeaconTransmitter-Bridging-Header.h
+│   └── Podfile
+├── src/
+│   ├── types/
+│   │   └── beacon.types.ts                  # TypeScript definitions
+│   ├── services/
+│   │   └── BeaconService.ts                 # Native module wrapper
+│   ├── hooks/
+│   │   └── useBeacon.ts                     # React hook
+│   └── components/
+│       ├── BeaconControls.tsx               # Configuration UI
+│       └── BeaconStatus.tsx                 # Status display
+├── App.tsx                                  # Main app component
+└── package.json
+```
+
+## Configuration Options
+
+### Transmission Power Levels
+
+- **LOWEST** (-30 dBm): ~1 meter range, best battery life
+- **LOW** (-20 dBm): ~3 meters range, good battery life
+- **MEDIUM** (-12 dBm): ~10 meters range, moderate battery usage
+- **HIGH** (-6 dBm): ~30 meters range, highest battery usage
+
+### Default Configuration
+
+```typescript
+UUID: E2C56DB5-DFFB-48D2-B060-D0F5A71096E0
+Major: 1
+Minor: 1
+Identifier: com.ibeacontransmitter.region
+Power: -12 dBm (MEDIUM)
+```
+
+## iOS Background Limitations
+
+**IMPORTANT**: While this app uses all available techniques for background robustness, iOS still imposes limitations:
+
+### What Works:
+- ✅ Advertising continues when app is backgrounded
+- ✅ App can be relaunched by iOS if terminated during Bluetooth activity
+- ✅ Location changes trigger app wake-ups
+- ✅ Configuration persists across launches
+
+### Known Limitations:
+- ⚠️ **Advertising Interval**: iOS extends intervals in background (100ms → several seconds)
+- ⚠️ **Data Modification**: Advertisement packets may be truncated/modified
+- ⚠️ **Detection Range**: Significantly reduced when backgrounded
+- ⚠️ **No Guarantees**: iOS may still terminate app under memory pressure
+
+### Best Practices:
+- Keep app in foreground for critical use cases
+- Test thoroughly in real-world conditions
+- Monitor battery impact
+- Consider server-side tracking as supplement
+
+## Battery Impact
+
+Expected battery usage when transmitting continuously:
+- **Foreground**: ~15-25% per day
+- **Background**: ~20-30% per day (due to location updates)
+- **Low Power Mode**: Reduced but may affect reliability
+
+## Troubleshooting
+
+### Beacon Not Detected
+
+1. **Check Bluetooth**: Ensure Bluetooth is powered on
+2. **Check Permissions**: Location permission must be granted
+3. **Check UUID**: Ensure scanner is looking for correct UUID
+4. **Check Range**: Move scanner device closer
+5. **Check Foreground**: Background advertising has limitations
+
+### App Crashes on Launch
+
+1. **Clean Build**:
+   ```bash
+   cd ios
+   rm -rf Pods/ Podfile.lock
+   pod install
+   cd ..
+   ```
+
+2. **Check Bridging Header**: Verify path in Xcode build settings
+
+3. **Check Code Signing**: Ensure valid development team selected
+
+### Background Not Working
+
+1. **Check Location Permission**: Must be "Always"
+2. **Check Background Modes**: Verify in Xcode capabilities
+3. **Move Device**: Location wake-ups require movement
+4. **Check iOS Version**: iOS 13+ recommended
+
+### CocoaPods Installation Issues
+
+If `bundle install` fails with native extension errors:
+
+```bash
+# Install Xcode Command Line Tools
+xcode-select --install
+
+# Use system CocoaPods instead of bundler
+cd ios
+sudo gem install cocoapods
+pod install
+cd ..
+```
+
+## API Reference
+
+### BeaconService
+
+```typescript
+// Start transmitting
+await BeaconService.startTransmitting(config);
+
+// Stop transmitting
+await BeaconService.stopTransmitting();
+
+// Check status
+const isTransmitting = await BeaconService.isTransmitting();
+
+// Check permissions
+const permissions = await BeaconService.checkPermissions();
+
+// Request location permission
+await BeaconService.requestLocationPermission();
+```
+
+### useBeacon Hook
+
+```typescript
+const {
+  isTransmitting,    // Current transmission status
+  config,            // Current beacon configuration
+  permissions,       // Permission status
+  bluetoothState,    // Bluetooth state
+  error,             // Current error if any
+  isLoading,         // Loading state
+  startTransmitting, // Start transmission function
+  stopTransmitting,  // Stop transmission function
+  updateConfig,      // Update configuration
+} = useBeacon();
+```
+
+## Testing
+
+### Manual Testing Checklist
+
+- [ ] Beacon transmits in foreground
+- [ ] Beacon detected by scanner app
+- [ ] Beacon continues in background (reduced interval)
+- [ ] App handles permissions correctly
+- [ ] Configuration persists after restart
+- [ ] Location updates trigger wake-ups
+- [ ] Error states handled gracefully
+- [ ] Battery impact is acceptable
+
+### Equipment Needed
+
+- 2 iOS devices (iPhone 8 or newer)
+- Beacon scanner app
+- Xcode with debugger
+
+## Known Issues
+
+1. **iOS Background Restrictions**: Cannot guarantee continuous advertising at full power in background
+2. **Simulator Not Supported**: Must use physical device for Bluetooth LE peripheral mode
+3. **Android Not Supported**: Currently iOS-only (Android uses different APIs)
+
+## Future Enhancements
+
+- [ ] Android support using Advertiser API
+- [ ] Multiple beacon transmission
+- [ ] Scheduled transmission
+- [ ] Server-side tracking integration
+- [ ] Battery usage statistics
+- [ ] Beacon scanner functionality
+
+## License
+
+This project is provided as-is for educational and development purposes.
+
+## Support
+
+For issues or questions:
+- Check troubleshooting section above
+- Review Xcode console logs for errors
+- Verify Info.plist permissions are configured
+- Ensure running on physical iOS device (not simulator)
+
+## References
+
+- [Apple CoreBluetooth Documentation](https://developer.apple.com/documentation/corebluetooth)
+- [Apple CoreLocation Documentation](https://developer.apple.com/documentation/corelocation)
+- [iBeacon Specification](https://developer.apple.com/ibeacon/)
+- [React Native Native Modules](https://reactnative.dev/docs/native-modules-ios)
